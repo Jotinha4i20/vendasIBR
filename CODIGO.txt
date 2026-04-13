@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Vendas - IBR Soluções Financeiras</title>
+    <style>
+        :root {
+            --primary-blue: #003366;
+            --secondary-blue: #00509d;
+            --light-blue: #e6f0f9;
+            --accent-blue: #0077b6;
+            --success-green: #28a745;
+            --bg-gray: #f4f7f9;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            text-align: center;
+            border-top: 4px solid var(--secondary-blue);
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .progress-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-bg {
+            background-color: var(--light-blue);
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            background-color: var(--success-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        button {
+            background-color: var(--secondary-blue);
+            color: white;
+            border: none;
+            padding: 11px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--accent-blue);
+        }
+
+        .history-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+        }
+
+        .delete-btn {
+            background: none;
+            color: #dc3545;
+            padding: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .delete-btn:hover {
+            text-decoration: underline;
+            background: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Painel de Metas IBR</h1>
+        <p>Acompanhamento de Renegociações</p>
+    </header>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3>Meta do Mês</h3>
+            <p id="metaDisplay">R$ 0,00</p>
+            <button onclick="updateMeta()" style="margin-top:10px; padding:5px 10px; font-size:0.7rem;">Alterar Meta</button>
+        </div>
+        <div class="card">
+            <h3>Total Vendido</h3>
+            <p id="totalVendido">R$ 0,00</p>
+        </div>
+        <div class="card">
+            <h3>Falta para Objetivo</h3>
+            <p id="faltaMeta">R$ 0,00</p>
+        </div>
+    </div>
+
+    <div class="progress-container">
+        <div style="display: flex; justify-content: space-between;">
+            <strong>Progresso da Meta</strong>
+            <span id="progressoTexto">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div id="progressBar" class="progress-bar-fill"></div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Registrar Novo Contrato</h3>
+        <div class="form-group">
+            <div class="input-item">
+                <label>Cliente</label>
+                <input type="text" id="cliente" placeholder="Nome do cliente">
+            </div>
+            <div class="input-item">
+                <label>Tipo</label>
+                <select id="tipo">
+                    <option value="Veículo">Veículo</option>
+                    <option value="Imóvel">Imóvel</option>
+                </select>
+            </div>
+            <div class="input-item">
+                <label>Valor Negociado (R$)</label>
+                <input type="number" id="valor" placeholder="Ex: 5000">
+            </div>
+            <button onclick="adicionarVenda()">Registrar</button>
+        </div>
+    </div>
+
+    <div class="history-section">
+        <h3>Histórico de Vendas</h3>
+        <table id="vendasTable">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let meta = parseFloat(localStorage.getItem('meta_ibr')) || 100000;
+    let vendas = JSON.parse(localStorage.getItem('vendas_ibr')) || [];
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateDisplay() {
+        const total = vendas.reduce((acc, v) => acc + v.valor, 0);
+        const falta = Math.max(0, meta - total);
+        const percent = meta > 0 ? Math.min(100, (total / meta) * 100) : 0;
+
+        document.getElementById('metaDisplay').innerText = formatCurrency(meta);
+        document.getElementById('totalVendido').innerText = formatCurrency(total);
+        document.getElementById('faltaMeta').innerText = formatCurrency(falta);
+        document.getElementById('progressoTexto').innerText = percent.toFixed(1) + '%';
+        document.getElementById('progressBar').style.width = percent + '%';
+
+        const tbody = document.querySelector('#vendasTable tbody');
+        tbody.innerHTML = '';
+        vendas.forEach((v, index) => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${v.data}</td>
+                <td>${v.cliente}</td>
+                <td>${v.tipo}</td>
+                <td>${formatCurrency(v.valor)}</td>
+                <td><button class="delete-btn" onclick="removerVenda(${index})">Remover</button></td>
+            `;
+        });
+    }
+
+    function updateMeta() {
+        const novaMeta = prompt("Digite o novo valor da meta mensal:", meta);
+        if (novaMeta !== null && !isNaN(novaMeta)) {
+            meta = parseFloat(novaMeta);
+            localStorage.setItem('meta_ibr', meta);
+            updateDisplay();
+        }
+    }
+
+    function adicionarVenda() {
+        const cliente = document.getElementById('cliente').value;
+        const tipo = document.getElementById('tipo').value;
+        const valor = parseFloat(document.getElementById('valor').value);
+        const data = new Date().toLocaleDateString('pt-BR');
+
+        if (cliente && !isNaN(valor)) {
+            vendas.push({ cliente, tipo, valor, data });
+            localStorage.setItem('vendas_ibr', JSON.stringify(vendas));
+            updateDisplay();
+            
+            // Limpar campos
+            document.getElementById('cliente').value = '';
+            document.getElementById('valor').value = '';
+        } else {
+            alert("Preencha todos os campos corretamente.");
+        }
+    }
+
+    function removerVenda(index) {
+        if(confirm("Deseja remover este registro?")) {
+            vendas.splice(index, 1);
+            localStorage.setItem('vendas_ibr', JSON.stringify(vendas));
+            updateDisplay();
+        }
+    }
+
+    // Inicializar
+    updateDisplay();
+</script>
+
+</body>
+</html>
